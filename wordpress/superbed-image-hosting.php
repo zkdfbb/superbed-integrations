@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Superbed Image Hosting
- * Plugin URI: https://www.superbed.cn/
+ * Plugin URI: https://github.com/zkdfbb/superbed-integrations/tree/main/wordpress
  * Description: Upload selected Media Library images to Superbed and optionally serve those attachments using their hosted URLs.
  * Version: 2.0.0
  * Requires at least: 6.5

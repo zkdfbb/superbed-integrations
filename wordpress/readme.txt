@@ -1,4 +1,5 @@
 === Superbed Image Hosting ===
+Contributors: superbed
 Tags: image hosting, media, cdn, product images, image upload
 Requires at least: 6.5
 Tested up to: 7.2
