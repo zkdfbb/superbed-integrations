@@ -1,0 +1,56 @@
+{
+  "name": "strapi-provider-upload-superbed",
+  "version": "1.0.0",
+  "description": "Upload images from Strapi's Media Library to Superbed with a server-side API key.",
+  "keywords": [
+    "strapi",
+    "strapi-provider",
+    "strapi-provider-upload",
+    "superbed",
+    "images",
+    "cdn"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Superbed",
+    "email": "support@superbed.cn",
+    "url": "https://www.superbed.cn/"
+  },
+  "homepage": "https://www.superbed.cn/help",
+  "bugs": {
+    "url": "https://github.com/zkdfbb/superbed-integrations/issues",
+    "email": "support@superbed.cn"
+  },
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "type": "commonjs",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@strapi/strapi": ">=5.68.0 <6"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepack": "npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkdfbb/superbed-integrations.git",
+    "directory": "strapi"
+  }
+}

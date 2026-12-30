@@ -1,0 +1,12 @@
+{
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@medusajs/framework": "2.25.7",
+    "@nuxt/image": "2.2.1",
+    "@payloadcms/plugin-cloud-storage": "3.97.0",
+    "astro": "7.5.5",
+    "nuxt": "4.7.1",
+    "payload": "3.97.0"
+  }
+}

@@ -1,0 +1,4 @@
+#superbed-ih-results { margin-top: 1em; }
+.superbed-ih-result { padding: 0.8em; margin: 0 0 0.6em; border: 1px solid #c3c4c7; background: #fff; }
+.superbed-ih-result p { margin: 0.3em 0; }
+.superbed-ih-result input { width: min(50em, 80%); margin-right: .5em; }

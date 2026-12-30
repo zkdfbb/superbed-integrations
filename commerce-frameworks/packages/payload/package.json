@@ -1,0 +1,47 @@
+{
+  "name": "payload-storage-superbed",
+  "version": "0.1.0",
+  "description": "Public Superbed image storage adapter for Payload CMS",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./adapter": "./adapter.mjs",
+    "./registry": "./registry.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "adapter.mjs",
+    "registry.mjs",
+    "client.cjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "payload-plugin",
+    "storage-adapter",
+    "image",
+    "superbed"
+  ],
+  "homepage": "https://www.superbed.cn/help",
+  "author": "Superbed",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "peerDependencies": {
+    "payload": "~3.97.0",
+    "@payloadcms/plugin-cloud-storage": "~3.97.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkdfbb/superbed-integrations.git",
+    "directory": "commerce-frameworks/packages/payload"
+  },
+  "bugs": {
+    "url": "https://github.com/zkdfbb/superbed-integrations/issues",
+    "email": "support@superbed.cn"
+  }
+}

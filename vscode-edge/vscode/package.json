@@ -1,0 +1,78 @@
+{
+  "name": "superbed-image-uploader",
+  "displayName": "Superbed Image Uploader",
+  "description": "Upload selected images to Superbed and insert shareable Markdown links.",
+  "version": "1.0.0",
+  "publisher": "superbed",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other",
+    "Formatters"
+  ],
+  "keywords": [
+    "markdown",
+    "image",
+    "image uploader",
+    "image hosting",
+    "cdn",
+    "superbed"
+  ],
+  "pricing": "Free",
+  "icon": "icons/icon-128.png",
+  "homepage": "https://www.superbed.cn/help",
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Image uploads require a trusted workspace."
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "superbed.openSetupGuide",
+        "title": "Open API Setup Guide",
+        "category": "Superbed"
+      },
+      {
+        "command": "superbed.configure",
+        "title": "Configure Service",
+        "category": "Superbed"
+      },
+      {
+        "command": "superbed.clearApiKey",
+        "title": "Forget API Key for a Region",
+        "category": "Superbed"
+      },
+      {
+        "command": "superbed.uploadAndInsert",
+        "title": "Upload Images and Insert Markdown",
+        "category": "Superbed"
+      },
+      {
+        "command": "superbed.uploadAndCopy",
+        "title": "Upload Images and Copy Markdown",
+        "category": "Superbed"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkdfbb/superbed-integrations.git",
+    "directory": "vscode-edge/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/zkdfbb/superbed-integrations/issues",
+    "email": "support@superbed.cn"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "medusa-plugin-superbed-file",
+  "version": "0.1.0",
+  "description": "Public product images on Superbed for Medusa v2",
+  "main": "index.cjs",
+  "exports": {
+    ".": "./index.cjs"
+  },
+  "files": [
+    "index.cjs",
+    "service.cjs",
+    "client.cjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "medusa",
+    "medusa-plugin",
+    "medusa-v2",
+    "superbed",
+    "image-storage",
+    "file-provider",
+    "medusa-plugin-integration"
+  ],
+  "homepage": "https://www.superbed.cn/help",
+  "author": "Superbed",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@medusajs/framework": ">=2.8.0 <3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkdfbb/superbed-integrations.git",
+    "directory": "commerce-frameworks/packages/medusa"
+  },
+  "bugs": {
+    "url": "https://github.com/zkdfbb/superbed-integrations/issues",
+    "email": "support@superbed.cn"
+  }
+}

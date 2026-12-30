@@ -1,0 +1,48 @@
+{
+  "name": "nuxt-superbed-image",
+  "version": "0.1.0",
+  "description": "Superbed image CDN provider for Nuxt Image",
+  "type": "module",
+  "main": "module.mjs",
+  "exports": {
+    ".": "./module.mjs",
+    "./provider": "./provider.mjs"
+  },
+  "files": [
+    "module.mjs",
+    "provider.mjs",
+    "urls.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "nuxt-image",
+    "cdn",
+    "images",
+    "superbed"
+  ],
+  "homepage": "https://www.superbed.cn/help",
+  "author": "Superbed",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@nuxt/image": "^2.2.1",
+    "nuxt": "^3.17.0 || ^4.0.0"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^3.17.0 || ^4.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkdfbb/superbed-integrations.git",
+    "directory": "commerce-frameworks/packages/nuxt"
+  },
+  "bugs": {
+    "url": "https://github.com/zkdfbb/superbed-integrations/issues",
+    "email": "support@superbed.cn"
+  }
+}
