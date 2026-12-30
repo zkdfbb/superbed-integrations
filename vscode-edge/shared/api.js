@@ -1,10 +1,7 @@
 /* Shared Superbed uploader; no third-party runtime dependencies. */
 'use strict';
 (function () {
-  const ENDPOINTS = Object.freeze({
-    international: 'https://api.superbed.cc/api/v1/upload/',
-    china: 'https://api.superbed.cn/api/v1/upload/'
-  });
+  const ENDPOINT = 'https://api.superbed.cc/api/v1/upload/';
   const TYPES = Object.freeze({png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', webp:'image/webp', avif:'image/avif', bmp:'image/bmp', tif:'image/tiff', tiff:'image/tiff'});
   const MAX_BYTES = 32 * 1024 * 1024;
   const MAX_FILES = 30;
@@ -33,11 +30,11 @@
     return false;
   }
   function publicUrl(value) {
-    if (typeof value !== 'string' || /[\u0000-\u001f\u007f]/.test(value)) throw new Error('Invalid image URL returned.');
+    if (typeof value !== 'string' || !value.startsWith('https://') || /[\s\u0000-\u001f\u007f\\]/.test(value)) throw new Error('Invalid image URL returned.');
     let u;
     try { u = new URL(value); } catch { throw new Error('Invalid image URL returned.'); }
     if (u.protocol !== 'https:' || u.username || u.password) throw new Error('Invalid image URL returned.');
-    return u.href;
+    return value; // Keep the API-returned URL exactly; no rewriting or redirect resolution.
   }
   function md(name, url) {
     // Markdown syntax is inserted as a single literal line; escape bracket syntax.
@@ -48,9 +45,7 @@
     const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     return '<img src="' + esc(publicUrl(url)) + '" alt="' + esc(safeName(name)) + '">';
   }
-  async function upload({region, apiKey, name, bytes, folderId, signal, fetchImpl = globalThis.fetch}) {
-    const endpoint = ENDPOINTS[region];
-    if (!Object.hasOwn(ENDPOINTS, region) || !endpoint) throw new Error('Select a supported service region.');
+  async function upload({apiKey, name, bytes, folderId, signal, fetchImpl = globalThis.fetch}) {
     if (typeof apiKey !== 'string' || !apiKey.trim() || /[\r\n]/.test(apiKey)) throw new Error('Set an API key first.');
     const filename = safeName(name);
     if (!bytes || !bytes.byteLength || bytes.byteLength > MAX_BYTES) throw new Error('Image must be between 1 byte and 32 MiB.');
@@ -66,12 +61,12 @@
     const joined = signal ? AbortSignal.any([signal,timeout]) : timeout;
     let response;
     try {
-      response = await fetchImpl(endpoint,{method:'POST',headers:{'X-API-Key':apiKey.trim()},body:form,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:joined});
+      response = await fetchImpl(ENDPOINT,{method:'POST',headers:{'X-API-Key':apiKey.trim()},body:form,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:joined});
     } catch {
       if (signal && signal.aborted) throw new Error('Upload cancelled; check your account before retrying.');
       throw new Error('Image upload could not be confirmed. Check your connection and account before retrying.');
     }
-    if (response.status === 401 || response.status === 403) throw new Error('API access denied. Check your API key, region, and plan.');
+    if (response.status === 401 || response.status === 403) throw new Error('API access denied. Check your API key and plan.');
     if (response.status === 429) throw new Error('Upload limit reached. Try again later.');
     if (!response.ok) throw new Error('Superbed returned HTTP ' + response.status + '.');
     let data;
@@ -82,7 +77,7 @@
     }
     return {id:result.id,url:publicUrl(result.url),name:filename};
   }
-  const api = { ENDPOINTS,TYPES,MAX_BYTES,MAX_FILES, safeName,imageType,imageBytes,publicUrl,md,html,upload };
+  const api = { ENDPOINT,TYPES,MAX_BYTES,MAX_FILES, safeName,imageType,imageBytes,publicUrl,md,html,upload };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.SuperbedAPI = api;
 })();

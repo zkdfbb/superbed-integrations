@@ -2,40 +2,28 @@
 
 const vscode = require('vscode');
 const api = require('./api.js');
-const REGIONS = [
-  {label:'International',description:'api.superbed.cc', value:'international'},
-  {label:'China mainland',description:'api.superbed.cn', value:'china'}
-];
-const REGION_KEY = 'superbed.region';
-const FOLDER_KEY = 'superbed.folder.';
-const KEY = 'superbed.apiKey.';
+const FOLDER_KEY = 'superbed.folder.cc';
+const KEY = 'superbed.apiKey.cc';
 let activeUpload = false;
 let settingsBusy = false;
-
-async function chooseRegion(placeholder) {
-  return (await vscode.window.showQuickPick(REGIONS,{placeHolder:placeholder,ignoreFocusOut:true}))?.value;
-}
 
 async function configure(context) {
   if (settingsBusy) return;
   settingsBusy = true;
   try {
-  const region = await chooseRegion('Choose your Superbed account region');
-  if (!region) return;
   const key = await vscode.window.showInputBox({
-    title:'Superbed API key', prompt:'Enter the API key for this region (not a password). It is stored in the editor secret store.',
+    title:'Superbed API key', prompt:'Enter the API key for api.superbed.cc (not a password). It is stored in the editor secret store.',
     password:true, ignoreFocusOut:true, validateInput: v => !v.trim() || /[\r\n]/.test(v) ? 'Enter a valid API key.' : undefined
   });
   if (key === undefined) return;
   const folderId = await vscode.window.showInputBox({
     title:'Target Superbed folder (optional)', prompt:'Leave blank to upload to the root folder, or enter a folder UUID.',
-    value:context.globalState.get(FOLDER_KEY+region,''),
+    value:context.globalState.get(FOLDER_KEY,''),
     validateInput: v => v.trim() && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v.trim()) ? 'Enter a folder UUID or leave empty.' : undefined
   });
   if (folderId === undefined) return;
-  await context.secrets.store(KEY + region,key.trim());
-  await context.globalState.update(REGION_KEY,region);
-  await context.globalState.update(FOLDER_KEY + region,folderId.trim());
+  await context.secrets.store(KEY,key.trim());
+  await context.globalState.update(FOLDER_KEY,folderId.trim());
   vscode.window.showInformationMessage('Superbed settings saved. Use an upload command to send selected images.');
   } finally { settingsBusy = false; }
 }
@@ -44,10 +32,10 @@ async function clearKey(context) {
   if (settingsBusy) return;
   settingsBusy = true;
   try {
-  const region = await chooseRegion('Forget the locally stored API key for a region');
-  if (!region) return;
-  await context.secrets.delete(KEY + region);
-  vscode.window.showInformationMessage('The selected region API key was removed from the editor secret store.');
+  await context.secrets.delete(KEY);
+  await context.secrets.delete('superbed.apiKey.international');
+  await context.secrets.delete('superbed.apiKey.china');
+  vscode.window.showInformationMessage('The Superbed API key was removed from the editor secret store.');
   } finally { settingsBusy = false; }
 }
 
@@ -66,9 +54,8 @@ async function uploadCommand(context, insert) {
       vscode.window.showWarningMessage('Open a Markdown or MDX editor, or use Superbed: Upload Images and Copy Markdown.');
       return;
     }
-    const region = context.globalState.get(REGION_KEY);
-    const folderId = context.globalState.get(FOLDER_KEY+region,'');
-    const key = region && await context.secrets.get(KEY + region);
+    const folderId = context.globalState.get(FOLDER_KEY,'');
+    const key = await context.secrets.get(KEY);
     if (!key) {
       const choice = await vscode.window.showInformationMessage('Configure a Superbed API key first. API access requires an eligible subscription.','Configure', 'API setup guide');
       if (choice === 'Configure') await configure(context);
@@ -82,7 +69,7 @@ async function uploadCommand(context, insert) {
       return;
     }
     const approval = await vscode.window.showWarningMessage(
-      'Send '+uris.length+' selected image(s) to Superbed ('+REGIONS.find(r=>r.value===region)?.label+')? The resulting URLs can be publicly accessible.',
+      'Send '+uris.length+' selected image(s) to Superbed (api.superbed.cc)? The resulting URLs can be publicly accessible.',
       {modal:true}, 'Upload selected images');
     if (approval !== 'Upload selected images') return;
     const outcome = await vscode.window.withProgress({location:vscode.ProgressLocation.Notification,title:'Superbed upload',cancellable:true},async(progress,token)=>{
@@ -100,7 +87,7 @@ async function uploadCommand(context, insert) {
             const filename = api.safeName(uri.path);
             const bytes = await vscode.workspace.fs.readFile(uri);
             if (token.isCancellationRequested) break;
-            results.push(await api.upload({region,apiKey:key,name:filename,bytes,folderId,signal:controller.signal}));
+            results.push(await api.upload({apiKey:key,name:filename,bytes,folderId,signal:controller.signal}));
           } catch (err) {
             if (token.isCancellationRequested) break;
             // Don't propagate SDK errors, file paths, secret values, or server response bodies.

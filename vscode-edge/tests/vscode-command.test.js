@@ -43,15 +43,15 @@ async function fixture() {
   return {vscode,doc,context,secrets,state,clipboard,edits,notifications,picks,inputs,confirms,files,responseChoices,run:id=>commands.get(id)(),count:()=>fetchCalls,afterFetch:fn=>afterFetch=fn,cleanup:()=>globalThis.fetch=savedFetch};
 }
 async function config(f) {
- f.picks.push({value:'international'});f.inputs.push('synthetic-key','');await f.run('superbed.configure');
+ f.inputs.push('synthetic-key','');await f.run('superbed.configure');
 }
-test('VS Code configure command uses secret storage, separate region key',async()=>{
+test('VS Code configure command uses secret storage, fixed CC key',async()=>{
  const f=await fixture();try{
   await config(f);
-  assert.equal(f.secrets.get('superbed.apiKey.international'),'synthetic-key');
-  assert.equal(f.state.get('superbed.region'),'international');
+  assert.equal(f.secrets.get('superbed.apiKey.cc'),'synthetic-key');
+  assert.equal(f.state.get('superbed.folder.cc'),'');
   assert.ok(!JSON.stringify([...f.state]).includes('synthetic-key'));
-  f.picks.push({value:'international'});await f.run('superbed.clearApiKey');
+  await f.run('superbed.clearApiKey');
   assert.equal(f.secrets.size,0);
  }finally{f.cleanup();}
 });
@@ -92,7 +92,15 @@ test('VS Code configure and forget cannot alter destination during upload consen
   const upload=f.run('superbed.uploadAndCopy');await waiting;
   f.picks.push({value:'china'});f.inputs.push('other-synthetic-key','12345678-1234-1234-1234-123456789abc');
   await f.run('superbed.configure');await f.run('superbed.clearApiKey');
-  assert.equal(f.state.get('superbed.region'),'international');assert.equal(f.secrets.get('superbed.apiKey.international'),'synthetic-key');
+  assert.equal(f.state.get('superbed.folder.cc'),'');assert.equal(f.secrets.get('superbed.apiKey.cc'),'synthetic-key');
   assert.equal(f.secrets.has('superbed.apiKey.china'),false);release('Upload selected images');await upload;assert.equal(f.count(),1);
+ }finally{f.cleanup();}
+});
+
+test('Legacy China or region key never used for fixed CC endpoint',async()=>{
+ const f=await fixture();try{
+  f.state.set('superbed.region','china');f.secrets.set('superbed.apiKey.china','legacy-cn-key');f.secrets.set('superbed.apiKey.international','legacy-cc-key');
+  f.files.push([{path:'/home/test.png'}]);f.confirms.push('Upload selected images');await f.run('superbed.uploadAndCopy');assert.equal(f.count(),0);
+  await config(f);await f.run('superbed.uploadAndCopy');assert.equal(f.count(),1);
  }finally{f.cleanup();}
 });

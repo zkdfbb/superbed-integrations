@@ -1,42 +1,15 @@
 {
-  "name": "astro-superbed-image",
-  "version": "0.1.0",
-  "description": "External Superbed image service for Astro",
-  "type": "module",
-  "main": "index.mjs",
-  "exports": {
-    ".": "./index.mjs",
-    "./service": "./service.mjs"
-  },
-  "files": [
-    "index.mjs",
-    "service.mjs",
-    "urls.mjs",
-    "README.md",
-    "LICENSE"
-  ],
-  "keywords": [
-    "astro-integration",
-    "image",
-    "cdn",
-    "superbed"
-  ],
-  "homepage": "https://www.superbed.cn/help",
-  "author": "Superbed",
-  "license": "MIT",
-  "engines": {
-    "node": ">=22"
-  },
-  "peerDependencies": {
-    "astro": ">=5 <8"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zkdfbb/superbed-integrations.git",
-    "directory": "commerce-frameworks/packages/astro"
-  },
-  "bugs": {
-    "url": "https://github.com/zkdfbb/superbed-integrations/issues",
-    "email": "support@superbed.cn"
-  }
+  "name":"astro-superbed-image",
+  "version":"0.1.0",
+  "description":"External Superbed image service for Astro",
+  "type":"module",
+  "main":"index.mjs",
+  "exports":{".":"./index.mjs","./service":"./service.mjs"},
+  "files":["index.mjs","service.mjs","urls.mjs","README.md","LICENSE"],
+  "keywords":["astro-integration","image","cdn","superbed"],
+  "homepage":"https://www.superbed.cn/help",
+  "author":"Superbed",
+  "license":"MIT",
+  "engines":{"node":">=22"},
+  "peerDependencies":{"astro":">=5 <8"}
 }

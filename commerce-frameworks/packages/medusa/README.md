@@ -22,9 +22,8 @@ export default defineConfig({
           resolve: 'medusa-plugin-superbed-file',
           id: 'superbed',
           options: {
-            apiKey: process.env.SUPERBED_API_KEY,
+            apiKey: process.env.SUPERBED_CC_API_KEY,
             signingSecret: process.env.SUPERBED_SIGNING_SECRET,
-            region: 'international',
           },
         }],
       },
@@ -33,7 +32,7 @@ export default defineConfig({
 })
 ```
 
-Preserve other project settings when editing this example. Create a stable unique secret of at least 32 characters, e.g. using `openssl rand -hex 32`. Back it up securely; changing it invalidates existing signed keys. Region `china` uses the domestic API. Optional settings: `folderId` (UUID), `maxBytes` (at most 20 MiB), `timeoutMs`, and `allowedOrigins` (explicit trusted HTTPS delivery origins).
+Preserve other project settings when editing this example. Create a stable unique secret of at least 32 characters, e.g. using `openssl rand -hex 32`. Back it up securely; changing it invalidates existing signed keys. The upload API is fixed to api.superbed.cc for this e-commerce integration, and typically returns direct pic1.imgdd.cc links. Configure an API key issued for that host. No China API or fallback is available; the API-supplied URL is retained without domain rewriting. The old draft international signing format is preserved. Previous draft China signed keys are not recognized. Optional settings: `folderId` (UUID), `maxBytes` (at most 20 MiB), `timeoutMs`, and `allowedOrigins` (explicit trusted HTTPS delivery origins).
 
 ## Use and limitations
 
@@ -41,4 +40,4 @@ Explicitly request `access: "public"` when uploading through the File Module. On
 
 Validated with Medusa framework 2.25.7 using the actual ModuleProvider and AbstractFileProviderService with a synthetic API. Full Medusa Admin flow and real credentials have not been tested. Free source package; a Superbed account and API-enabled plan are required, and service usage may cost money.
 
-[Superbed](https://www.superbed.cn/?utm_source=medusa&utm_medium=plugin&utm_campaign=superbed_integrations) · [Medusa file provider documentation](https://docs.medusajs.com/resources/infrastructure-modules/file)
+[Superbed](https://www.superbed.cc/?utm_source=medusa&utm_medium=plugin&utm_campaign=superbed_integrations) · [Medusa file provider documentation](https://docs.medusajs.com/resources/infrastructure-modules/file)

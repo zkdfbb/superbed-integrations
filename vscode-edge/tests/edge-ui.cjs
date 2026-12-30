@@ -7,9 +7,9 @@ const ext = path.resolve(__dirname,'../edge');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'superbed-edge-test-'));
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a/1kAAAAASUVORK5CYII=', 'base64');
 (async()=>{
- const context=await chromium.launchPersistentContext(temp,{headless:true,executablePath:'/usr/bin/chromium',args:[
+ const context=await chromium.launchPersistentContext(temp,{headless:true,executablePath:process.env.CHROMIUM_BIN || '/usr/bin/chromium',args:[
     '--no-sandbox','--disable-extensions-except='+ext,'--load-extension='+ext,
-    '--host-resolver-rules=MAP api.superbed.cc 127.0.0.1,MAP api.superbed.cn 127.0.0.1'
+    '--host-resolver-rules=MAP api.superbed.cc 127.0.0.1'
  ]});
  try{
     let worker=context.serviceWorkers()[0];
@@ -25,7 +25,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
     });
     const page=await context.newPage();
     await page.goto('chrome-extension://'+id+'/uploader.html');
-    await page.getByText('No API key saved for this region.',{exact:false}).waitFor();
+    await page.getByText('No API key saved for api.superbed.cc.',{exact:false}).waitFor();
     assert.equal(await page.locator('#upload').isEnabled(),false);
     // Capture genuine extension UI without secrets, results or customer data for listing preparation.
     await page.setViewportSize({width:1000,height:1200});
@@ -43,12 +43,8 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
     assert.equal(await page.locator('#output').inputValue(),'https://images.example.org/test.png');
     await page.locator('#format').selectOption('markdown');
     assert.equal(await page.locator('#output').inputValue(),'![test.png](<https://images.example.org/test.png>)');
-    await page.locator('#region').selectOption('china');
-    await page.getByText('No API key saved for this region.',{exact:false}).waitFor();
-    await page.locator('#region').selectOption('international');
-    await page.getByText('API key saved for this session.',{exact:false}).waitFor();
     await page.locator('#forget').click();
-    await page.getByText('No API key saved for this region.',{exact:false}).waitFor();
-    console.log('Chromium extension UI: activated, native file picker selection, explicit upload with intercepted HTTPS request, direct URL and Markdown output, region isolation and key forget PASS');
+    await page.getByText('No API key saved for api.superbed.cc.',{exact:false}).waitFor();
+    console.log('Chromium extension UI: activated, native file picker selection, explicit upload with intercepted HTTPS request, direct URL and Markdown output, key forget PASS');
  } finally {await context.close(); fs.rmSync(temp,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

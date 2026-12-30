@@ -35,14 +35,5 @@
   },
   "dependencies": {
     "@nuxt/kit": "^3.17.0 || ^4.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zkdfbb/superbed-integrations.git",
-    "directory": "commerce-frameworks/packages/nuxt"
-  },
-  "bugs": {
-    "url": "https://github.com/zkdfbb/superbed-integrations/issues",
-    "email": "support@superbed.cn"
   }
 }

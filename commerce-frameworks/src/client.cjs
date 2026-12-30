@@ -19,11 +19,11 @@ function client(options = {}, fetchImpl = globalThis.fetch) {
     return u.origin;
   });
   function validateURL(value) {
-    if(typeof value!=='string'||value.length>2048) throw Error('Invalid delivery URL');
+    if(typeof value!=='string'||value.length>2048||/[\x00-\x20\x7f\\]/.test(value)) throw Error('Invalid delivery URL');
     const u=new URL(value);
     if(u.protocol!=='https:'||u.username||u.password||u.hash||u.port||!/^\/i\/.+/.test(u.pathname)||
       !(hostAllowlist.includes(u.origin)||['superbed.cc','superbed.cn','imgdd.cc','imgdb.cn'].some(d=>u.hostname===d||u.hostname.endsWith('.'+d)))) throw Error('Unexpected Superbed delivery URL');
-    return u.href;
+    return value;
   }
   async function request(path, body, type) {
     const response=await fetchImpl(endpoints[region]+path,{method:'POST',headers:{'X-API-Key':apiKey,...(type?{'Content-Type':type}:{})},body,redirect:'error',signal:AbortSignal.timeout(timeoutMs)});
@@ -84,6 +84,6 @@ function client(options = {}, fetchImpl = globalThis.fetch) {
     }finally{reader.releaseLock();}
     return Buffer.concat(chunks,total);
   }
-  return {upload,trash,validateURL,signer,download,maxBytes};
+  return {upload,trash,validateURL,signer,download,maxBytes,region};
 }
 module.exports={client,validUUID};

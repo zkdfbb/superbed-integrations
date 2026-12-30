@@ -31,7 +31,7 @@ export function createSuperbedAdapter(options, fetchImpl=globalThis.fetch) {
     if(prefix) validatePath(prefix)
     // Use Payload's non-composite path mode. If a document's stored prefix is
     // present it is already the effective location; no prefix guessing.
-    const key=storageFilePath=>JSON.stringify([namespace,collection.slug,validatePath(storageFilePath)]);
+    const key=storageFilePath=>JSON.stringify([api.region,namespace,collection.slug,validatePath(storageFilePath)]);
     const put=async ({storageFilePath,bytes,filename,mimeType,owner})=>{
       const k=key(storageFilePath)
       if(await registry.get(k)) throw Error('Destination already exists; use unique filenames or a distinct object path')

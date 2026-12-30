@@ -1,13 +1,13 @@
 'use strict';
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { basename } = require('node:path');
-const endpoints = { international: 'https://api.superbed.cc', china: 'https://api.superbed.cn' };
+const endpoint = 'https://api.superbed.cc';
 const validUUID = id=>typeof id==='string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id);
 const mimeTypes = new Set(['image/jpeg','image/png','image/gif','image/webp','image/bmp','image/x-ms-bmp']);
 const MAX_BYTES = 20*1024*1024;
 function client(options = {}, fetchImpl = globalThis.fetch) {
-  const { region='international', apiKey, folderId, maxBytes=MAX_BYTES, timeoutMs=30000, allowedOrigins=[] } = options;
-  if (!Object.hasOwn(endpoints,region)) throw Error('Invalid region');
+  const { apiKey, folderId, maxBytes=MAX_BYTES, timeoutMs=30000, allowedOrigins=[] } = options;
+  if (Object.hasOwn(options,'region') && options.region!=='international') throw Error('Medusa uses only api.superbed.cc. Configure a key issued for that API.');
   if (typeof apiKey !== 'string' || !apiKey.trim() || /[\r\n]/.test(apiKey)) throw Error('Superbed API key required');
   if (folderId != null && !validUUID(folderId)) throw Error('Invalid folderId');
   if (!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>MAX_BYTES) throw Error('maxBytes must be within 1..20MiB');
@@ -19,14 +19,14 @@ function client(options = {}, fetchImpl = globalThis.fetch) {
     return u.origin;
   });
   function validateURL(value) {
-    if(typeof value!=='string'||value.length>2048) throw Error('Invalid delivery URL');
+    if(typeof value!=='string'||value.length>2048||/[\x00-\x20\x7f\\]/.test(value)) throw Error('Invalid delivery URL');
     const u=new URL(value);
     if(u.protocol!=='https:'||u.username||u.password||u.hash||u.port||!/^\/i\/.+/.test(u.pathname)||
       !(hostAllowlist.includes(u.origin)||['superbed.cc','superbed.cn','imgdd.cc','imgdb.cn'].some(d=>u.hostname===d||u.hostname.endsWith('.'+d)))) throw Error('Unexpected Superbed delivery URL');
-    return u.href;
+    return value;
   }
   async function request(path, body, type) {
-    const response=await fetchImpl(endpoints[region]+path,{method:'POST',headers:{'X-API-Key':apiKey,...(type?{'Content-Type':type}:{})},body,redirect:'error',signal:AbortSignal.timeout(timeoutMs)});
+    const response=await fetchImpl(endpoint+path,{method:'POST',headers:{'X-API-Key':apiKey,...(type?{'Content-Type':type}:{})},body,redirect:'error',signal:AbortSignal.timeout(timeoutMs)});
     if (!response.ok) { throw Error('Superbed request failed (HTTP '+response.status+')'); }
     try{return await response.json()}catch{throw Error('Invalid Superbed JSON response')}
   }
@@ -53,7 +53,7 @@ function client(options = {}, fetchImpl = globalThis.fetch) {
   // Sign opaque provider keys. A dedicated stable per-integration secret prevents forged deletion IDs or read URLs.
   function signer(secret) {
     if(typeof secret!=='string'||secret.length<32) throw Error('A stable signingSecret of at least 32 characters is required');
-    const sign = value => createHmac('sha256',secret).update('superbed:'+region+':'+value).digest('base64url');
+    const sign = value => createHmac('sha256',secret).update('superbed:international:'+value).digest('base64url');
     const make = ({id,url})=>{
       if(!validUUID(id)) throw Error('Invalid ID');
       const body=Buffer.from(JSON.stringify({id,url:validateURL(url)})).toString('base64url');
@@ -84,6 +84,6 @@ function client(options = {}, fetchImpl = globalThis.fetch) {
     }finally{reader.releaseLock();}
     return Buffer.concat(chunks,total);
   }
-  return {upload,trash,validateURL,signer,download,maxBytes};
+  return {upload,trash,validateURL,signer,download,maxBytes,region:"international"};
 }
 module.exports={client,validUUID};

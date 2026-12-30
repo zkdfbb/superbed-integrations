@@ -1,8 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const api = globalThis.SuperbedAPI;
-const fields = ['region','key','save','forget','folder','files','clear'];
-const keyName = region => 'key.' + region;
+const fields = ['key','save','forget','folder','files','clear'];
+const KEY_NAME = 'key.cc';
+const FOLDER_NAME = 'folder.cc';
 const session = chrome.storage.session;
 let queue = [];
 let results = [];
@@ -12,31 +13,29 @@ let controller = null;
 let generation = 0;
 function status(value) { $('status').textContent = value; }
 function secureSettings() {
-  const region = $('region').value;
-  return {region,folderId:$('folder').value.trim()};
+  return {folderId:$('folder').value.trim()};
 }
 async function updateKeyState() {
-  const region = $('region').value;
   const seq = ++generation;
   settingsBusy = true;
   $('key').value = '';
   $('folder').value = '';
-  $('keyInfo').textContent = 'Loading region settings…';
+  $('keyInfo').textContent = 'Loading service settings…';
   syncControls();
   try {
-    const stored = await session.get([keyName(region),'folder.'+region]);
+    const stored = await session.get([KEY_NAME,FOLDER_NAME]);
     if (seq !== generation) return;
-    $('folder').value = stored['folder.'+region] || '';
-    $('keyInfo').textContent = (stored[keyName(region)]?'API key saved for this session. ':'No API key saved for this region. ')+'The browser clears session storage on restart.';
+    $('folder').value = stored[FOLDER_NAME] || '';
+    $('keyInfo').textContent = (stored[KEY_NAME]?'API key saved for this session. ':'No API key saved for api.superbed.cc. ')+'The browser clears session storage on restart.';
     settingsBusy = false;
     syncControls();
   } catch (err) {
-    if (seq === generation) { $('keyInfo').textContent = 'Region settings could not be loaded. Reload this page to retry.'; }
+    if (seq === generation) { $('keyInfo').textContent = 'Service settings could not be loaded. Reload this page to retry.'; }
     throw err;
   }
 }
 async function saveKey() {
-  const {region, folderId} = secureSettings();
+  const {folderId} = secureSettings();
   const value = $('key').value.trim();
   if (folderId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(folderId)) {
     status('Enter a folder UUID or leave it blank.'); return;
@@ -45,10 +44,10 @@ async function saveKey() {
   if (busy || settingsBusy) return;
   settingsBusy = true; syncControls();
   try {
-  const stored = await session.get(keyName(region));
-  if (!value && !stored[keyName(region)]) {status('Enter your API key first.');settingsBusy=false;syncControls();return;}
-  const updates = {region, ['folder.'+region]:folderId};
-  if (value) updates[keyName(region)] = value;
+  const stored = await session.get(KEY_NAME);
+  if (!value && !stored[KEY_NAME]) {status('Enter your API key first.');settingsBusy=false;syncControls();return;}
+  const updates = {[FOLDER_NAME]:folderId};
+  if (value) updates[KEY_NAME] = value;
   await session.set(updates);
   await updateKeyState();
   status('Service settings saved for this browser session.');
@@ -58,9 +57,9 @@ async function forgetKey() {
   if (busy || settingsBusy) return;
   settingsBusy = true; syncControls();
   try {
-  await session.remove(keyName($('region').value));
+  await session.remove([KEY_NAME,'key.international','key.china']);
   await updateKeyState();
-  status('The selected region API key was forgotten.');
+  status('The Superbed API key was forgotten.');
   } catch (err) { $('key').value=''; $('folder').value=''; $('keyInfo').textContent='Settings could not be loaded or saved. Reload this page to retry.'; throw err; }
 }
 function drawQueue() {
@@ -111,11 +110,11 @@ function setBusy(value) { busy=value; syncControls(); }
 async function uploadAll() {
   if (busy || settingsBusy || !queue.length) return;
   setBusy(true);
-  const {region,folderId} = secureSettings();
+  const {folderId} = secureSettings();
   let stored;
   try {
-    stored = await session.get(keyName(region));
-    const key = stored[keyName(region)];
+    stored = await session.get(KEY_NAME);
+    const key = stored[KEY_NAME];
     if (!key) {status('Save your API key first.');return;}
     if ($('key').value.trim()) {status('Save the new API key before uploading.');return;}
     if (folderId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(folderId)) {status('Enter a folder UUID or leave it empty.');return;}
@@ -132,7 +131,7 @@ async function uploadAll() {
       try {
         const bytes=await file.arrayBuffer();
         if(controller.signal.aborted){remaining.push(...selected.slice(i));break;}
-        const result=await api.upload({region,apiKey:key,name:file.name,bytes,folderId,signal:controller.signal});
+        const result=await api.upload({apiKey:key,name:file.name,bytes,folderId,signal:controller.signal});
         results.push(result);
         renderOutput();
       } catch(err) {
@@ -146,7 +145,6 @@ async function uploadAll() {
   finally {controller=null;setBusy(false);}
 }
 function wire() {
-  $('region').addEventListener('change',()=>updateKeyState().catch(()=>status('Could not read service settings.')));
   $('save').addEventListener('click',()=>saveKey().catch(()=>status('Could not save settings.')));
   $('forget').addEventListener('click',()=>forgetKey().catch(()=>status('Could not forget key.')));
   $('files').addEventListener('change',event=>{addFiles(event.target.files);event.target.value='';});
@@ -166,8 +164,6 @@ function wire() {
 (async()=> {
   wire();syncControls();
   try{
-    const stored=await session.get('region');
-    if(Object.hasOwn(api.ENDPOINTS,stored.region)) $('region').value=stored.region;
     await updateKeyState();
   }catch{status('Browser session storage unavailable; settings could not be loaded.');}
 })();
